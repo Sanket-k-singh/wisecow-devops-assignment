@@ -1,28 +1,102 @@
-# Cow wisdom web server
+# Wisecow App Deployment
 
-## Prerequisites
+## About
+This project is about deploying the Wisecow application using Docker and Kubernetes. HTTPS is configured using NGINX Ingress and a TLS certificate.
 
+## Tools Used
+- Docker
+- Kubernetes
+- Minikube
+- kubectl
+- NGINX Ingress
+- GitHub Actions
+
+## Files
+- `Dockerfile` – Builds the application image.
+- `wisecow.sh` – Application script.
+- `deployment.yaml` – Kubernetes Deployment.
+- `service.yaml` – Kubernetes Service.
+- `ingress.yaml` – Ingress configuration for HTTPS.
+- `.github/workflows/docker-build.yml` – GitHub Actions workflow.
+
+## Setup
+
+Start Minikube:
+
+```bash
+minikube start --driver=docker
 ```
-sudo apt install fortune-mod cowsay -y
+
+Build the Docker image:
+
+```bash
+docker build -t wisecow:latest .
 ```
 
-## How to use?
+Load the image into Minikube:
 
-1. Run `./wisecow.sh`
-2. Point the browser to server port (default 4499)
+```bash
+minikube image load wisecow:latest
+```
 
-## What to expect?
-![wisecow](https://github.com/nyrahul/wisecow/assets/9133227/8d6bfde3-4a5a-480e-8d55-3fef60300d98)
+Deploy the application:
 
-# Problem Statement
-Deploy the wisecow application as a k8s app
+```bash
+kubectl apply -f deployment.yaml
+kubectl apply -f service.yaml
+```
 
-## Requirement
-1. Create Dockerfile for the image and corresponding k8s manifest to deploy in k8s env. The wisecow service should be exposed as k8s service.
-2. Github action for creating new image when changes are made to this repo
-3. [Challenge goal]: Enable secure TLS communication for the wisecow app.
+Check the resources:
 
-## Expected Artifacts
-1. Github repo containing the app with corresponding dockerfile, k8s manifest, any other artifacts needed.
-2. Github repo with corresponding github action.
-3. Github repo should be kept private and the access should be enabled for following github IDs: nyrahul
+```bash
+kubectl get pods
+kubectl get services
+```
+
+## HTTPS Setup
+
+Enable the Ingress controller:
+
+```bash
+minikube addons enable ingress
+```
+
+Create a TLS Secret using your certificate and key:
+
+```bash
+kubectl create secret tls wisecow-tls --cert=wisecow.pem --key=wisecow.key
+```
+
+Apply the Ingress configuration:
+
+```bash
+kubectl apply -f ingress.yaml
+```
+
+Check Ingress:
+
+```bash
+kubectl get ingress
+```
+
+For local testing, start:
+
+```bash
+minikube tunnel
+```
+
+Then test HTTPS:
+
+```bash
+curl.exe -k --resolve wisecow.local:443:127.0.0.1 https://wisecow.local
+```
+
+Note: A self-signed certificate is used for local testing.
+
+## GitHub Actions
+
+GitHub Actions is configured to build the Docker image whenever changes are pushed to the main branch.
+
+## Repository
+
+https://github.com/Sanket-k-singh/wisecow-devops-assignment
